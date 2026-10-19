@@ -1,5 +1,7 @@
 <?php
-$_SERVER['CI_ENVIRONMENT'] = 'development';
+if (!isset($_SERVER['CI_ENVIRONMENT'])) {
+    $_SERVER['CI_ENVIRONMENT'] = getenv('CI_ENVIRONMENT') ?: 'development';
+}
 
 
 use CodeIgniter\Boot;

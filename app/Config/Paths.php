@@ -87,4 +87,22 @@ class Paths
      * value - the directory should not be publicly accessible.
      */
     public string $envDirectory = __DIR__ . '/../../';
+
+    public function __construct()
+    {
+        // Serverless environments like Vercel have a read-only filesystem except for /tmp
+        if (getenv('VERCEL') || (function_exists('sys_get_temp_dir') && str_starts_with(sys_get_temp_dir(), '/tmp'))) {
+            $tmpWritable = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'writable';
+            if (!is_dir($tmpWritable)) {
+                @mkdir($tmpWritable, 0777, true);
+            }
+            foreach (['cache', 'logs', 'session', 'sessions', 'uploads', 'debugbar'] as $sub) {
+                $dir = $tmpWritable . DIRECTORY_SEPARATOR . $sub;
+                if (!is_dir($dir)) {
+                    @mkdir($dir, 0777, true);
+                }
+            }
+            $this->writableDirectory = $tmpWritable;
+        }
+    }
 }
