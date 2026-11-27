@@ -1,5 +1,6 @@
 # Entorno y credenciales locales
 .env
+env
 
 # Directorio writable (temporales, caché, logs y sesiones de usuario)
 writable/cache/*
