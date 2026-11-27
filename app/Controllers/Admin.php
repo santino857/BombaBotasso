@@ -27,11 +27,26 @@ class Admin extends BaseController
 
     public function index()
     {
+        $orders = $this->orderModel->select('orders.*, users.name as user_account_name, users.email as user_account_email')
+                                   ->join('users', 'users.id = orders.user_id', 'left')
+                                   ->orderBy('orders.id', 'DESC')
+                                   ->findAll();
+
+        $comments = $this->commentModel->select('comments.*, users.name as user_account_name, users.email as user_account_email')
+                                       ->join('users', 'users.id = comments.user_id', 'left')
+                                       ->orderBy('comments.id', 'DESC')
+                                       ->findAll();
+
+        $inquiries = $this->inquiryModel->select('inquiries.*, users.name as user_account_name, users.email as user_account_email')
+                                         ->join('users', 'users.id = inquiries.user_id', 'left')
+                                         ->orderBy('inquiries.id', 'DESC')
+                                         ->findAll();
+
         $data = [
             'products'      => $this->productModel->orderBy('id', 'DESC')->findAll(),
-            'comments'      => $this->commentModel->orderBy('id', 'DESC')->findAll(),
-            'inquiries'     => $this->inquiryModel->orderBy('id', 'DESC')->findAll(),
-            'orders'        => $this->orderModel->orderBy('id', 'DESC')->findAll(),
+            'comments'      => $comments,
+            'inquiries'     => $inquiries,
+            'orders'        => $orders,
             'users'         => $this->userModel->orderBy('id', 'DESC')->findAll(),
             'productCount'  => $this->productModel->countAllResults(),
             'commentCount'  => $this->commentModel->countAllResults(),
@@ -56,11 +71,13 @@ class Admin extends BaseController
             return redirect()->back()->withInput()->with('error', 'Por favor verifica los datos del producto.');
         }
 
-        $imageName = $this->request->getPost('image') ?: 'img 2.jpg';
+        $imageName = $this->request->getPost('image') ?: null;
         $whatsappMsg = $this->request->getPost('whatsapp_msg') ?: 'Hola! Quisiera consultar por ' . $this->request->getPost('name') . '.';
 
         $this->productModel->insert([
+            'code_int'     => $this->request->getPost('code_int') ? (int) $this->request->getPost('code_int') : null,
             'name'         => trim($this->request->getPost('name')),
+            'category'     => trim($this->request->getPost('category') ?: ''),
             'description'  => trim($this->request->getPost('description') ?: ''),
             'price'        => (float) $this->request->getPost('price'),
             'tag'          => trim($this->request->getPost('tag')),
@@ -80,7 +97,9 @@ class Admin extends BaseController
         }
 
         $this->productModel->update($id, [
+            'code_int'     => $this->request->getPost('code_int') ? (int) $this->request->getPost('code_int') : $product['code_int'],
             'name'         => trim($this->request->getPost('name')),
+            'category'     => trim($this->request->getPost('category') ?: ($product['category'] ?? '')),
             'description'  => trim($this->request->getPost('description') ?: ''),
             'price'        => (float) $this->request->getPost('price'),
             'tag'          => trim($this->request->getPost('tag')),

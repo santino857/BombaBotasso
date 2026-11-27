@@ -51,12 +51,17 @@
               <textarea id="orderNotes" rows="2" placeholder="Ej: Cortes gruesos para asador, salame bien seco..."></textarea>
             </div>
 
-            <div class="cart-actions">
-              <button type="button" class="btn btn-outline-danger" onclick="clearCart()">
-                <i class="fas fa-trash-alt"></i> Vaciar
+            <div class="cart-actions cart-actions-payment">
+              <button type="button" id="btnPayMercadoPago" class="btn btn-mercadopago btn-order" onclick="payWithMercadoPago()">
+                <i class="fas fa-credit-card"></i> Pagar con Mercado Pago
               </button>
               <button type="submit" class="btn btn-whatsapp btn-order">
-                <i class="fab fa-whatsapp"></i> Confirmar y Enviar Pedido
+                <i class="fab fa-whatsapp"></i> Pedir por WhatsApp
+              </button>
+            </div>
+            <div class="cart-actions-secondary">
+              <button type="button" class="btn btn-outline-danger btn-clear-cart" onclick="clearCart()">
+                <i class="fas fa-trash-alt"></i> Vaciar Carrito
               </button>
             </div>
           </form>
@@ -222,6 +227,7 @@
       formData.append('notes', notes);
       formData.append('items_summary', itemsSummary);
       formData.append('total', total);
+      formData.append('items', JSON.stringify(cart));
 
       fetch('<?= base_url('pedidos/guardar') ?>', {
         method: 'POST',
@@ -247,6 +253,60 @@
       saveCart();
       toggleCartModal();
       alert('¡Tu pedido ha sido generado con éxito! Te responderemos a la brevedad por WhatsApp.');
+    }
+
+    async function payWithMercadoPago() {
+      if (cart.length === 0) {
+        alert('Tu pedido está vacío.');
+        return;
+      }
+
+      const form = document.getElementById('orderForm');
+      if (form && !form.reportValidity()) {
+        return;
+      }
+
+      const name = document.getElementById('orderName').value.trim();
+      const phone = document.getElementById('orderPhone').value.trim();
+      const address = document.getElementById('orderAddress').value.trim();
+      const notes = document.getElementById('orderNotes').value.trim();
+
+      const btn = document.getElementById('btnPayMercadoPago');
+      const originalHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Redirigiendo a Mercado Pago...';
+      }
+
+      try {
+        const formData = new FormData();
+        formData.append('customer_name', name);
+        formData.append('customer_phone', phone);
+        formData.append('customer_address', address);
+        formData.append('notes', notes);
+        formData.append('items', JSON.stringify(cart));
+
+        const res = await fetch('<?= base_url('mercadopago/crear-preferencia') ?>', {
+          method: 'POST',
+          body: formData,
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || data.status !== 'success' || !data.init_point) {
+          throw new Error(data.message || 'No se pudo iniciar el pago con Mercado Pago.');
+        }
+
+        window.location.href = data.init_point;
+      } catch (err) {
+        console.error('Error Mercado Pago:', err);
+        alert(err.message || 'Ocurrió un error al conectar con Mercado Pago. Intentá nuevamente.');
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+        }
+      }
     }
 
     // --- COMENTARIOS / RESEÑAS ---

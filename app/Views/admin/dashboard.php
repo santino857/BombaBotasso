@@ -92,7 +92,7 @@
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Imagen</th>
+                <th>Cód.</th>
                 <th>Nombre</th>
                 <th>Categoría / Tag</th>
                 <th>Precio aprox.</th>
@@ -105,14 +105,12 @@
                 <?php foreach ($products as $p): ?>
                   <tr>
                     <td>#<?= $p['id'] ?></td>
-                    <td>
-                      <img src="<?= base_url('assets/img/' . $p['image']) ?>" 
-                           alt="<?= esc($p['name']) ?>" 
-                           class="admin-thumb" 
-                           onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=100&q=80';" />
-                    </td>
+                    <td><strong><?= esc($p['code_int'] ?? '-') ?></strong></td>
                     <td>
                       <strong><?= esc($p['name']) ?></strong>
+                      <?php if (!empty($p['category'])): ?>
+                        <br/><small style="color:var(--gris-med);"><?= esc($p['category']) ?></small>
+                      <?php endif; ?>
                       <p class="admin-desc-snippet"><?= esc($p['description']) ?></p>
                     </td>
                     <td><span class="producto-tag"><?= esc($p['tag']) ?></span></td>
@@ -169,6 +167,7 @@
                 <th>Dirección</th>
                 <th>Detalle del Pedido</th>
                 <th>Total</th>
+                <th>Pago</th>
                 <th>Estado</th>
                 <th>Acciones</th>
               </tr>
@@ -179,7 +178,14 @@
                   <tr>
                     <td>#<?= $o['id'] ?></td>
                     <td><small><?= date('d/m/Y H:i', strtotime($o['created_at'])) ?></small></td>
-                    <td><strong><?= esc($o['customer_name']) ?></strong></td>
+                    <td>
+                      <strong><?= esc($o['customer_name']) ?></strong>
+                      <?php if (!empty($o['user_id'])): ?>
+                        <br/><span style="font-size:0.75rem; background: #e8f4fd; color: #1e88e5; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 3px;">
+                          <i class="fas fa-user-check"></i> Usuario #<?= $o['user_id'] ?> (<?= esc($o['user_account_name'] ?? 'Registrado') ?>)
+                        </span>
+                      <?php endif; ?>
+                    </td>
                     <td>
                       <?php if (!empty($o['customer_phone'])): ?>
                         <a href="https://wa.me/<?= preg_replace('/\D/', '', $o['customer_phone']) ?>" target="_blank" class="admin-wa-link">
@@ -197,6 +203,28 @@
                       </div>
                     </td>
                     <td><strong>$ <?= number_format($o['total'], 0, ',', '.') ?></strong></td>
+                    <td>
+                      <?php
+                        $pm = $o['payment_method'] ?? 'whatsapp';
+                        $ps = $o['payment_status'] ?? 'pending';
+                      ?>
+                      <?php if ($pm === 'mercadopago'): ?>
+                        <?php if ($ps === 'approved'): ?>
+                          <span class="badge badge-success"><i class="fas fa-check-circle"></i> MP Pagado</span>
+                        <?php elseif ($ps === 'in_process'): ?>
+                          <span class="badge badge-warning"><i class="fas fa-clock"></i> MP En proceso</span>
+                        <?php elseif ($ps === 'rejected' || $ps === 'cancelled'): ?>
+                          <span class="badge badge-danger"><i class="fas fa-times-circle"></i> MP Rechazado</span>
+                        <?php else: ?>
+                          <span class="badge badge-mp-pending"><i class="fas fa-credit-card"></i> MP Pendiente</span>
+                        <?php endif; ?>
+                        <?php if (!empty($o['mp_payment_id'])): ?>
+                          <br/><small style="color:var(--gris-med); font-size:0.72rem;">Op. #<?= esc($o['mp_payment_id']) ?></small>
+                        <?php endif; ?>
+                      <?php else: ?>
+                        <span class="badge badge-light"><i class="fab fa-whatsapp"></i> WhatsApp</span>
+                      <?php endif; ?>
+                    </td>
                     <td>
                       <form action="<?= base_url('admin/pedidos/estado/' . $o['id']) ?>" method="post" class="status-form">
                         <?= csrf_field() ?>
@@ -225,7 +253,7 @@
                   </tr>
                 <?php endforeach; ?>
               <?php else: ?>
-                <tr><td colspan="9" class="text-center">No hay pedidos registrados aún.</td></tr>
+                <tr><td colspan="10" class="text-center">No hay pedidos registrados aún.</td></tr>
               <?php endif; ?>
             </tbody>
           </table>
@@ -261,6 +289,11 @@
                     <td>
                       <strong><?= esc($cm['name']) ?></strong>
                       <span class="badge badge-light"><?= esc($cm['subtitle'] ?? 'Cliente') ?></span>
+                      <?php if (!empty($cm['user_id'])): ?>
+                        <br/><span style="font-size:0.72rem; background: #e8f4fd; color: #1e88e5; padding: 1px 5px; border-radius: 4px; display: inline-block; margin-top: 2px;">
+                          <i class="fas fa-check-circle"></i> Cuenta #<?= $cm['user_id'] ?>
+                        </span>
+                      <?php endif; ?>
                     </td>
                     <td><span class="stars-gold"><?= str_repeat('★', (int) $cm['stars']) ?></span></td>
                     <td><p class="admin-desc-snippet">"<?= esc($cm['comment']) ?>"</p></td>
@@ -320,7 +353,14 @@
                   <tr>
                     <td>#<?= $inq['id'] ?></td>
                     <td><small><?= date('d/m/Y H:i', strtotime($inq['created_at'])) ?></small></td>
-                    <td><strong><?= esc($inq['name']) ?></strong></td>
+                    <td>
+                      <strong><?= esc($inq['name']) ?></strong>
+                      <?php if (!empty($inq['user_id'])): ?>
+                        <br/><span style="font-size:0.72rem; background: #e8f4fd; color: #1e88e5; padding: 1px 5px; border-radius: 4px; display: inline-block; margin-top: 2px;">
+                          <i class="fas fa-user-check"></i> Usuario #<?= $inq['user_id'] ?>
+                        </span>
+                      <?php endif; ?>
+                    </td>
                     <td><?= esc($inq['contact'] ?: 'No especificado') ?></td>
                     <td><p class="admin-desc-snippet"><?= esc($inq['message']) ?></p></td>
                     <td>
@@ -424,32 +464,39 @@
       <input type="hidden" id="productId" name="id" value="" />
 
       <div class="form-row">
+        <div class="form-group" style="max-width: 140px;">
+          <label for="prodCodeInt">Cód. Interno</label>
+          <input type="number" id="prodCodeInt" name="code_int" placeholder="Ej: 1" />
+        </div>
         <div class="form-group">
           <label for="prodName">Nombre del Producto *</label>
-          <input type="text" id="prodName" name="name" required placeholder="Ej: Costillas Especiales" />
+          <input type="text" id="prodName" name="name" required placeholder="Ej: Bondiola" />
         </div>
         <div class="form-group">
           <label for="prodPrice">Precio ($ ARS) *</label>
-          <input type="number" step="0.01" id="prodPrice" name="price" required placeholder="Ej: 8500" />
+          <input type="number" step="0.01" id="prodPrice" name="price" required placeholder="Ej: 11500" />
         </div>
       </div>
 
       <div class="form-row">
         <div class="form-group">
-          <label for="prodTag">Categoría / Etiqueta *</label>
-          <select id="prodTag" name="tag" required class="admin-select">
-            <option value="Fresco">Fresco</option>
-            <option value="Artesanal">Artesanal</option>
-            <option value="Selección">Selección</option>
-            <option value="De la casa">De la casa</option>
-            <option value="Parrilla">Parrilla</option>
-            <option value="A pedido">A pedido</option>
-            <option value="Listo para cocinar">Listo para cocinar</option>
-          </select>
+          <label for="prodCategory">Categoría / Sección</label>
+          <input type="text" id="prodCategory" name="category" placeholder="Ej: Carnicería - Cortes" />
         </div>
         <div class="form-group">
-          <label for="prodImage">Nombre de Imagen</label>
-          <input type="text" id="prodImage" name="image" placeholder="Ej: img 2.jpg o URL" />
+          <label for="prodTag">Etiqueta / Tag *</label>
+          <select id="prodTag" name="tag" required class="admin-select">
+            <option value="Cortes">Cortes</option>
+            <option value="Embutidos">Embutidos</option>
+            <option value="Fiambres">Fiambres</option>
+            <option value="Preparados">Preparados</option>
+            <option value="Despensa">Despensa</option>
+            <option value="Pastas">Pastas</option>
+            <option value="Parrilla">Parrilla</option>
+            <option value="Condimentos">Condimentos</option>
+            <option value="Fresco">Fresco</option>
+            <option value="Artesanal">Artesanal</option>
+          </select>
         </div>
       </div>
 
@@ -506,6 +553,8 @@
     document.getElementById('productForm').action = '<?= base_url('admin/productos/crear') ?>';
     document.getElementById('productForm').reset();
     document.getElementById('productId').value = '';
+    document.getElementById('prodCodeInt').value = '';
+    document.getElementById('prodCategory').value = '';
     document.getElementById('prodActive').checked = true;
 
     const overlay = document.getElementById('productModalOverlay');
@@ -517,10 +566,11 @@
     document.getElementById('productModalTitle').textContent = 'Editar Producto #' + p.id;
     document.getElementById('productForm').action = '<?= base_url('admin/productos/editar/') ?>' + p.id;
     document.getElementById('productId').value = p.id;
+    document.getElementById('prodCodeInt').value = p.code_int || '';
     document.getElementById('prodName').value = p.name;
+    document.getElementById('prodCategory').value = p.category || '';
     document.getElementById('prodPrice').value = p.price;
     document.getElementById('prodTag').value = p.tag;
-    document.getElementById('prodImage').value = p.image || '';
     document.getElementById('prodDesc').value = p.description || '';
     document.getElementById('prodWhatsapp').value = p.whatsapp_msg || '';
     document.getElementById('prodActive').checked = p.active == 1;

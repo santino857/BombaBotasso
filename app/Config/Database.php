@@ -26,10 +26,10 @@ class Database extends Config
      */
     public array $default = [
         'DSN'          => '',
-        'hostname'     => '127.0.0.1',
-        'username'     => 'root',
-        'password'     => '',
-        'database'     => 'tienda_db',
+        'hostname'     => 'bacq0ufktzei6i9azhyq-mysql.services.clever-cloud.com',
+        'username'     => 'un2cxo2pp1fycizf',
+        'password'     => 'TNTEzbIMs9GsRKMAU3ez',
+        'database'     => 'bacq0ufktzei6i9azhyq',
         'DBDriver'     => 'MySQLi',
         'DBPrefix'     => '',
         'pConnect'     => false,

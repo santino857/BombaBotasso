@@ -25,7 +25,7 @@ class App extends BaseConfig
         if (PHP_SAPI !== 'cli' && isset($_SERVER['HTTP_HOST'])) {
             $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
                 || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')
-                || getenv('VERCEL');
+                || (bool) getenv('VERCEL');
             $scheme = $isHttps ? 'https' : 'http';
             $scriptDir = dirname($_SERVER['SCRIPT_NAME'] ?? '');
             $scriptDir = rtrim(str_replace(['\\', '/api'], ['/', ''], $scriptDir), '/');

@@ -12,12 +12,24 @@ $routes->post('comentarios/guardar', 'Home::saveComment');
 $routes->post('consultas/guardar', 'Home::saveInquiry');
 $routes->post('pedidos/guardar', 'Home::saveOrder');
 
+// Mercado Pago (Checkout Pro + Webhooks)
+$routes->post('mercadopago/crear-preferencia', 'MercadoPago::createPreference');
+$routes->get('mercadopago/pagar/(:num)', 'MercadoPago::payOrder/$1');
+$routes->get('mercadopago/exito', 'MercadoPago::success');
+$routes->get('mercadopago/pendiente', 'MercadoPago::pending');
+$routes->get('mercadopago/error', 'MercadoPago::failure');
+$routes->match(['get', 'post'], 'mercadopago/webhook', 'MercadoPago::webhook');
+
 // Authentication
 $routes->get('register', 'Auth::register');
 $routes->post('register', 'Auth::processRegister');
 $routes->get('login', 'Auth::login');
 $routes->post('login', 'Auth::processLogin');
 $routes->get('logout', 'Auth::logout');
+
+// Client Portal (Protected by AuthFilter)
+$routes->get('mis-pedidos', 'Orders::myOrders', ['filter' => 'auth']);
+$routes->get('mis-pedidos/detalle/(:num)', 'Orders::orderDetails/$1', ['filter' => 'auth']);
 
 // Admin Panel (Protected by AdminFilter)
 $routes->group('admin', ['filter' => 'admin'], static function ($routes) {

@@ -33,7 +33,7 @@ app.forceGlobalSecureRequests = false
 database.default.hostname = bacq0ufktzei6i9azhyq-mysql.services.clever-cloud.com
 database.default.database = bacq0ufktzei6i9azhyq
 database.default.username = un2cxo2pp1fycizf
-database.default.password = un2cxo2pp1fycizf
+database.default.password = TNTEzbIMs9GsRKMAU3ez
 database.default.DBDriver = MySQLi
 database.default.DBPrefix =
 database.default.port = 3306
@@ -61,3 +61,10 @@ app.sessionRegenerateDestroy = false
 #--------------------------------------------------------------------
 
 # logger.threshold = 4
+
+#--------------------------------------------------------------------
+# MERCADO PAGO
+#--------------------------------------------------------------------
+
+MP_PUBLIC_KEY = APP_USR-04b17ec6-7650-4538-9181-1da965425e23
+MP_ACCESS_TOKEN = APP_USR-3807438918779609-112713-aed99b907318723359a652abd980b920-3879018987
